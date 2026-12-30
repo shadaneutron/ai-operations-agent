@@ -1,0 +1,3 @@
+# Optional multilingual transformer embeddings. This is intentionally not in
+# the default install because it pulls PyTorch and downloads a model.
+sentence-transformers>=3.0,<4.0
