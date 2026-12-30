@@ -1,0 +1,12 @@
+[
+  {"query":"كيف أطلب استرداد الاشتراك؟","expected_title":"سياسة الاسترداد والإلغاء"},
+  {"query":"refund within 14 days approval","expected_title":"سياسة الاسترداد والإلغاء"},
+  {"query":"login blocked critical support response time","expected_title":"اتفاقية مستوى الدعم الفني SLA"},
+  {"query":"مشكلة تسجيل الدخول والتصعيد","expected_title":"اتفاقية مستوى الدعم الفني SLA"},
+  {"query":"حجز اجتماع وتأجيل الموعد","expected_title":"قواعد حجز الاجتماعات"},
+  {"query":"invoice payment due seven days","expected_title":"شروط الفواتير والدفع"},
+  {"query":"شكوى تأخير وتصعيد للإدارة","expected_title":"سياسة التصعيد والشكاوى"},
+  {"query":"أسعار باقة الموقع والأتمتة","expected_title":"كتالوج خدمات Noor Digital Studio وسياسة التسعير"},
+  {"query":"how long does onboarding take","expected_title":"الأسئلة الشائعة FAQ"},
+  {"query":"هل يمكن تجربة الخدمة قبل الباقة؟","expected_title":"الأسئلة الشائعة FAQ"}
+]

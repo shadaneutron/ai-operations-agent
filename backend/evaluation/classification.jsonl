@@ -1,0 +1,30 @@
+{"subject":"طلب استرداد","body":"أريد استرداد قيمة الفاتورة","category":"billing"}
+{"subject":"Invoice copy","body":"Please resend the payment invoice","category":"billing"}
+{"subject":"خصم غير متوقع","body":"تم خصم مبلغ الاشتراك مرتين","category":"billing"}
+{"subject":"Refund status","body":"What is the status of my refund?","category":"billing"}
+{"subject":"مشكلة تسجيل الدخول","body":"لا يعمل تسجيل الدخول وكلمة المرور صحيحة","category":"technical_support"}
+{"subject":"Login error","body":"The app shows an error and our team cannot login","category":"technical_support"}
+{"subject":"عطل في النظام","body":"النظام توقف عن العمل اليوم","category":"technical_support"}
+{"subject":"Password reset","body":"Password reset link is broken","category":"technical_support"}
+{"subject":"شكوى تأخير","body":"أنا غير راض لأن الطلب لم يصل حتى الآن","category":"complaint"}
+{"subject":"Delayed delivery complaint","body":"I am unhappy because delivery is delayed","category":"complaint"}
+{"subject":"خدمة سيئة","body":"شكوى من تأخير الرد وسوء المتابعة","category":"complaint"}
+{"subject":"Disappointed","body":"Terrible experience and I want to complain","category":"complaint"}
+{"subject":"حجز اجتماع","body":"أريد اجتماع غدًا لمناقشة المشروع","category":"scheduling"}
+{"subject":"Schedule a call","body":"Can we schedule a meeting tomorrow?","category":"scheduling"}
+{"subject":"تأجيل الموعد","body":"نحتاج تأجيل اجتماع الأسبوع القادم","category":"scheduling"}
+{"subject":"Reschedule appointment","body":"Please reschedule our appointment","category":"scheduling"}
+{"subject":"عرض سعر خدمة","body":"نريد شراء باقة الأتمتة ومعرفة السعر","category":"sales"}
+{"subject":"New order","body":"We want to buy the product package","category":"sales"}
+{"subject":"تجربة المنتج","body":"هل توجد تجربة قبل طلب جديد؟","category":"sales"}
+{"subject":"Sales demo","body":"Book a demo for your service","category":"sales"}
+{"subject":"استفسار عام","body":"ما هي ساعات العمل؟","category":"general"}
+{"subject":"General question","body":"Where is your office located?","category":"general"}
+{"subject":"شكرًا","body":"شكرًا على المساعدة السريعة","category":"general"}
+{"subject":"Thank you","body":"Thanks for the update","category":"general"}
+{"subject":"المبلغ رجع ناقص","body":"وصلني مبلغ أقل من اللي دفعته وعايز أعرف السبب","category":"billing"}
+{"subject":"الشاشة بتقف","body":"كل ما أفتح لوحة التحكم الصفحة تقف ومش بتكمل تحميل","category":"technical_support"}
+{"subject":"تجربة وحشة","body":"دي تالت مرة أتواصل ومحدش بيرد عليا","category":"complaint"}
+{"subject":"نتكلم بكرة؟","body":"ينفع مكالمة قصيرة بكرة الساعة اتنين؟","category":"scheduling"}
+{"subject":"عايزين نبدأ","body":"فريقنا جاهز يبدأ، ابعتولنا تفاصيل التعاقد","category":"sales"}
+{"subject":"عنوانكم فين","body":"هل عندكم فرع في القاهرة؟","category":"general"}

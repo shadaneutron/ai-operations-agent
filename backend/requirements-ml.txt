@@ -1,0 +1,4 @@
+# Lightweight classical ML training. Kept separate from the API runtime.
+scikit-learn>=1.5,<2.0
+pandas>=2.2,<3.0
+joblib>=1.4,<2.0

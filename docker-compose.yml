@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: wasl_ops
+      POSTGRES_USER: wasl
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wasl-local-password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wasl -d wasl_ops"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://wasl:${POSTGRES_PASSWORD:-wasl-local-password}@db:5432/wasl_ops
+      JWT_SECRET: ${JWT_SECRET:-local-compose-secret-change-me-please}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.worker"]
+    environment:
+      DATABASE_URL: postgresql://wasl:${POSTGRES_PASSWORD:-wasl-local-password}@db:5432/wasl_ops
+      JWT_SECRET: ${JWT_SECRET:-local-compose-secret-change-me-please}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8000/api
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
