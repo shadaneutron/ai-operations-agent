@@ -9,6 +9,12 @@ from app.models import AutomationRule, IncomingRequest
 from app.services.classifier import Classification
 
 CATEGORY_TASK_TITLES = {
+    "eshop_orders": "متابعة طلب المتجر الإلكتروني",
+    "vodafone_cash": "مراجعة عملية فودافون كاش",
+    "home_internet": "فحص مشكلة الإنترنت المنزلي",
+    "mobile_bundles": "مراجعة الباقة والرصيد",
+    "network": "فحص مشكلة الشبكة والتغطية",
+    "account_services": "متابعة خدمة الحساب أو الفرع",
     "billing": "مراجعة طلب الفوترة",
     "technical_support": "فحص مشكلة الدعم الفني",
     "complaint": "متابعة شكوى العميل",

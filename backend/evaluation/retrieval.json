@@ -1,12 +1,12 @@
 [
-  {"query":"كيف أطلب استرداد الاشتراك؟","expected_title":"سياسة الاسترداد والإلغاء"},
-  {"query":"refund within 14 days approval","expected_title":"سياسة الاسترداد والإلغاء"},
-  {"query":"login blocked critical support response time","expected_title":"اتفاقية مستوى الدعم الفني SLA"},
-  {"query":"مشكلة تسجيل الدخول والتصعيد","expected_title":"اتفاقية مستوى الدعم الفني SLA"},
-  {"query":"حجز اجتماع وتأجيل الموعد","expected_title":"قواعد حجز الاجتماعات"},
-  {"query":"invoice payment due seven days","expected_title":"شروط الفواتير والدفع"},
-  {"query":"شكوى تأخير وتصعيد للإدارة","expected_title":"سياسة التصعيد والشكاوى"},
-  {"query":"أسعار باقة الموقع والأتمتة","expected_title":"كتالوج خدمات Noor Digital Studio وسياسة التسعير"},
-  {"query":"how long does onboarding take","expected_title":"الأسئلة الشائعة FAQ"},
-  {"query":"هل يمكن تجربة الخدمة قبل الباقة؟","expected_title":"الأسئلة الشائعة FAQ"}
+  {"query":"استرجاع منتج من المتجر الإلكتروني واسترداد المبلغ","expected_title":"E-Shop Terms & Conditions | فودافون مصر"},
+  {"query":"returns policy exchange or refund within business days","expected_title":"E-Shop Terms & Conditions | فودافون مصر"},
+  {"query":"رسوم تحويل الاموال فودافون كاش","expected_title":"رسوم تحويل الاموال"},
+  {"query":"ازاي احول فلوس بفودافون كاش","expected_title":"فودافون كاش"},
+  {"query":"سرعة الانترنت المنزلي والراوتر والاستخدام العادل","expected_title":"Home DSL Catalog"},
+  {"query":"مركز خدمة فودافون صيانة الجهاز","expected_title":"مركز خدمة ڤودافون"},
+  {"query":"باقات فليكس وحدات المكالمات والانترنت","expected_title":"فودافون فليكس | وحدات فليكسات للمكالمات والإنترنت"},
+  {"query":"رقم خدمة العملاء كلمنا","expected_title":"كلمنا | ڤودافون مصر"},
+  {"query":"Amazon subscription terms support desk 888","expected_title":"Amazon T&C"},
+  {"query":"Google Play refund purchased content 15 minutes","expected_title":"Google"}
 ]

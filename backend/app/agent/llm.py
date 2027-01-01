@@ -137,15 +137,35 @@ class DraftProvider:
 
     @staticmethod
     def _local_draft(language: str, subject: str, citations: list[dict]) -> str:
-        source = citations[0]["document_title"] if citations else ""
+        """Deterministic draft grounded in the top retrieved policy excerpt.
+
+        It quotes a short excerpt from the real source document and links to
+        it, instead of inventing policy. A human still approves before send.
+        """
+        top = citations[0] if citations else {}
+        title = top.get("document_title", "")
+        source_url = top.get("source_url", "")
+        excerpt = " ".join(str(top.get("content", "")).split())
+        if len(excerpt) > 320:
+            excerpt = excerpt[:320].rsplit(" ", 1)[0] + "…"
         if language in {"ar", "mixed"}:
-            reference = f" راجعنا أيضًا مستند «{source}» المرتبط بطلبك." if source else ""
-            return (
-                "مرحبًا، شكرًا لتواصلك معنا. استلمنا طلبك بخصوص "
-                f"«{subject}» وسنراجعه ونعود إليك بالتحديث المناسب.{reference}"
-            )
-        reference = f" We also checked the related document “{source}”." if source else ""
-        return (
-            f"Hello, thank you for contacting us. We received your request about “{subject}” "
-            f"and will review it and reply with the next update.{reference}"
-        )
+            lines = [
+                "مرحبًا، شكرًا لتواصلك معنا.",
+                f"استلمنا طلبك بخصوص «{subject}» وسيراجعه فريق العمليات ويتابع معك.",
+            ]
+            if excerpt:
+                lines.append(f"وفقًا لصفحة «{title}» المنشورة: «{excerpt}»")
+            if source_url:
+                lines.append(f"المصدر: {source_url}")
+            lines.append("لو عندك رقم طلب أو مرجع للعملية، ابعته لنا عشان نكمل المتابعة بسرعة.")
+            return "\n".join(lines)
+        lines = [
+            "Hello, thank you for contacting us.",
+            f"We received your request about “{subject}” and our operations team will review it and follow up.",
+        ]
+        if excerpt:
+            lines.append(f"According to the published “{title}” page: “{excerpt}”")
+        if source_url:
+            lines.append(f"Source: {source_url}")
+        lines.append("If you have an order or transaction reference, please share it so we can continue faster.")
+        return "\n".join(lines)

@@ -28,7 +28,7 @@ Start command:
 uvicorn app.main:app --host 0.0.0.0 --port $PORT
 ```
 
-Seed the fictional demo workspace once:
+Seed the demo workspace (real public-source knowledge base) once:
 
 ```bash
 python -m app.seed

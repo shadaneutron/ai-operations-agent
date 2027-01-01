@@ -3,6 +3,8 @@ import tempfile
 
 os.environ.setdefault("DATABASE_URL", f"sqlite:///{tempfile.mkdtemp()}/test.db")
 os.environ.setdefault("JWT_SECRET", "test-secret-with-enough-length-123456")
+# API tests build their own documents; provisioning is covered separately.
+os.environ.setdefault("WASL_KB_SNAPSHOT", "off")
 
 import pytest
 from fastapi.testclient import TestClient

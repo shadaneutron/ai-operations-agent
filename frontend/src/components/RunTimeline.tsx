@@ -1,83 +1,94 @@
-import { label, type Dictionary } from "../lib/i18n";
-import type { AgentRun, Citation } from "../lib/types";
+import { displayValue } from "../lib/format";
+import { label, type Strings } from "../lib/i18n";
+import type { AgentRun, Citation, RunStep } from "../lib/types";
+import { Chip, StatusChip } from "./Chips";
 
-function CitationList({ citations, t }: { citations: Citation[]; t: Dictionary }) {
-  if (!citations.length) return <p className="muted">{t.timeline.noCitations}</p>;
-  return (
-    <div className="citation-list">
-      {citations.map((citation) => (
-        <article className="citation" key={citation.chunk_id}>
-          <div className="citation-head">
-            <strong>{citation.document_title}</strong>
-            <span className="badge">{t.timeline.score} {citation.score.toFixed(3)}</span>
-          </div>
-          <p>{citation.content}</p>
-          <small>
-            {t.timeline.chunk} {citation.chunk_id.slice(0, 8)} · {t.vector} {citation.vector_score.toFixed(3)} · {t.lexical}{" "}
-            {citation.lexical_score.toFixed(3)} · {citation.embedding_provider}
-          </small>
-        </article>
-      ))}
-    </div>
-  );
+/** Citations embedded in the retrieval step(s) of a run. */
+export function runCitations(run: AgentRun): Citation[] {
+  const citations: Citation[] = [];
+  for (const step of run.steps) {
+    const raw = step.output_data?.citations;
+    if (Array.isArray(raw)) {
+      for (const item of raw) {
+        if (item && typeof item === "object") citations.push(item as Citation);
+      }
+    }
+  }
+  return citations;
 }
 
-export function RunTimeline({ run, t }: { run: AgentRun; t: Dictionary }) {
+export interface PlannedAction {
+  tool: string;
+  title: string;
+  requiresApproval: boolean;
+  reason: string;
+}
+
+/** Actions from the plan step's output_data.actions. */
+export function plannedActions(run: AgentRun): PlannedAction[] {
+  for (const step of run.steps) {
+    const raw = step.output_data?.actions;
+    if (Array.isArray(raw)) {
+      return raw
+        .filter((item): item is Record<string, unknown> => !!item && typeof item === "object")
+        .map((item) => ({
+          tool: String(item.tool ?? item.tool_name ?? ""),
+          title: String(item.title ?? ""),
+          requiresApproval: Boolean(item.requires_approval),
+          reason: String(item.reason ?? ""),
+        }));
+    }
+  }
+  return [];
+}
+
+function stepSummary(step: RunStep): string | null {
+  const summary = step.output_data?.decision_summary;
+  return typeof summary === "string" && summary ? summary : null;
+}
+
+function matchedTerms(step: RunStep): string[] {
+  const terms = step.output_data?.matched_terms;
+  return Array.isArray(terms) ? terms.map(String).filter(Boolean) : [];
+}
+
+/** Vertical timeline of agent steps: kind, title, status, decision summary. */
+export function RunTimeline({ run, t }: { run: AgentRun; t: Strings }) {
+  const steps = [...run.steps].sort((a, b) => a.sequence - b.sequence);
   return (
-    <section className="panel">
-      <div className="panel-head">
-        <div>
-          <h3>{t.timeline.title}</h3>
-          <p className="muted">{t.timeline.provider}: {run.provider} · {t.timeline.attempts}: {run.attempts}</p>
-        </div>
-        <span className={`status status-${run.status}`}>{label(t.statuses, run.status)}</span>
-      </div>
-      {run.summary && <p className="summary">{run.summary}</p>}
-      {run.error && <p className="error">{run.error}</p>}
-      <ol className="timeline">
-        {run.steps.map((step) => {
-          const citations = (step.output_data.citations ?? []) as Citation[];
-          const actions = (step.output_data.actions ?? []) as Array<Record<string, unknown>>;
-          return (
-            <li key={step.id}>
-              <div className="timeline-dot">{step.sequence}</div>
-              <div className="timeline-body">
-                <div className="row-between">
-                  <strong>{step.title}</strong>
-                  <span className="badge">{label(t.timeline.kinds, step.kind)}</span>
-                </div>
-                {typeof step.output_data.decision_summary === "string" && (
-                  <p className="muted">{step.output_data.decision_summary}</p>
-                )}
-                {step.kind === "classify" && (
-                  <div className="chips">
-                    <span>{t.timeline.category}: {label(t.categories, String(step.output_data.category))}</span>
-                    <span>{t.timeline.confidence}: {Math.round(Number(step.output_data.confidence) * 100)}%</span>
-                    <span>{t.timeline.urgency}: {Math.round(Number(step.output_data.urgency_score) * 100)}%</span>
-                    <span>{t.timeline.language}: {label(t.languages, String(step.output_data.language))}</span>
-                    <span>{t.timeline.sentiment}: {label(t.sentiments, String(step.output_data.sentiment))}</span>
-                  </div>
-                )}
-                {citations.length > 0 && <CitationList citations={citations} t={t} />}
-                {actions.length > 0 && (
-                  <ul className="action-list">
-                    {actions.map((action, index) => (
-                      <li key={`${String(action.tool)}-${index}`}>
-                        <code>{String(action.tool)}</code><span dir="auto">{String(action.title)}</span>
-                        {action.requires_approval ? ` · ${t.timeline.requiresApproval}` : ` · ${t.timeline.internal}`}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <details>
-                  <summary>{t.timeline.structured}</summary>
-                  <pre>{JSON.stringify({ input: step.input_data, output: step.output_data }, null, 2)}</pre>
-                </details>
+    <ol className="timeline">
+      {steps.map((step) => {
+        const summary = stepSummary(step);
+        const terms = matchedTerms(step);
+        const citationCount = Array.isArray(step.output_data?.citations)
+          ? step.output_data.citations.length
+          : null;
+        return (
+          <li key={step.id} className="timeline-step">
+            <span className="timeline-dot" aria-hidden="true" />
+            <div className="timeline-body">
+              <div className="timeline-head">
+                <strong>{step.title}</strong>
+                <Chip tone="slate">{label(t.labels.stepKind, step.kind)}</Chip>
+                <StatusChip status={step.status} t={t} />
               </div>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
+              {summary && <p className="muted timeline-summary">{summary}</p>}
+              {terms.length > 0 && (
+                <p className="timeline-terms">
+                  {terms.map((term) => (
+                    <Chip key={term}>{term}</Chip>
+                  ))}
+                </p>
+              )}
+              {citationCount !== null && (
+                <p className="muted">
+                  {t.detail.citations}: {displayValue(citationCount)}
+                </p>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

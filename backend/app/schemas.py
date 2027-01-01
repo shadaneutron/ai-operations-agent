@@ -152,6 +152,10 @@ class DocumentOut(BaseModel):
     id: str
     title: str
     source: str
+    source_url: str = ""
+    fetched_at: datetime | None = None
+    content_hash: str = ""
+    language: str = ""
     content: str
     created_at: datetime
     chunk_count: int = 0
@@ -166,6 +170,9 @@ class SearchHitOut(BaseModel):
     vector_score: float = 0.0
     lexical_score: float = 0.0
     heading: str = ""
+    source_url: str = ""
+    document_source: str = ""
+    fetched_at: datetime | None = None
     char_start: int = 0
     char_end: int = 0
     embedding_provider: str = "hashing"
@@ -205,4 +212,7 @@ class MetricsOut(BaseModel):
     approvals_pending: int
     tasks_open: int
     documents_total: int
+    documents_chunks: int = 0
+    approvals_approved: int = 0
+    runs_completed: int = 0
     automation_rules_enabled: int

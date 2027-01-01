@@ -11,10 +11,12 @@ show citations instead of an unexplained answer.
 
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 from collections import Counter
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -83,9 +85,29 @@ def chunk_text(content: str, max_chars: int = 700, overlap: int = 90) -> list[Te
     return chunks or [TextChunk(content.strip(), "", 0, len(content.strip()))]
 
 
-def ingest_document(db: Session, workspace_id: str, title: str, source: str, content: str) -> Document:
+def ingest_document(
+    db: Session,
+    workspace_id: str,
+    title: str,
+    source: str,
+    content: str,
+    *,
+    source_url: str = "",
+    fetched_at: datetime | None = None,
+    content_hash: str = "",
+    language: str = "",
+) -> Document:
     provider = get_embedding_provider()
-    document = Document(workspace_id=workspace_id, title=title, source=source, content=content)
+    document = Document(
+        workspace_id=workspace_id,
+        title=title,
+        source=source,
+        source_url=source_url,
+        fetched_at=fetched_at,
+        content_hash=content_hash or hashlib.sha256(content.encode("utf-8")).hexdigest(),
+        language=language,
+        content=content,
+    )
     db.add(document)
     db.flush()
     chunks = chunk_text(content)
@@ -103,7 +125,12 @@ def ingest_document(db: Session, workspace_id: str, title: str, source: str, con
                 char_start=chunk.char_start,
                 char_end=chunk.char_end,
                 token_count=len(tokenize(chunk.content)),
-                chunk_metadata={"source": source, "title": title, "position": position},
+                chunk_metadata={
+                    "source": source,
+                    "source_url": source_url,
+                    "title": title,
+                    "position": position,
+                },
             )
         )
     db.flush()
@@ -146,7 +173,13 @@ def _normalize(scores: dict[str, float]) -> dict[str, float]:
     return {key: (value - low) / (high - low) for key, value in scores.items()}
 
 
-def search_documents(db: Session, workspace_id: str, query: str, limit: int = 5) -> list[dict]:
+def search_documents(
+    db: Session,
+    workspace_id: str,
+    query: str,
+    limit: int = 5,
+    preferred_sources: tuple[str, ...] = (),
+) -> list[dict]:
     provider = get_embedding_provider()
     query_vector = provider.embed(query)
     chunks = db.scalars(select(DocumentChunk).where(DocumentChunk.workspace_id == workspace_id)).all()
@@ -159,11 +192,22 @@ def search_documents(db: Session, workspace_id: str, query: str, limit: int = 5)
     lexical_scores = _normalize(lexical_raw)
     normalized_query = normalize_text(query).strip()
 
+    query_tokens = set(expand_synonyms(tokenize(query)))
     ranked = []
     for chunk in chunks:
         score = 0.55 * vector_scores.get(chunk.id, 0.0) + 0.45 * lexical_scores.get(chunk.id, 0.0)
         if normalized_query and normalized_query in normalize_text(chunk.content):
             score += 0.08
+        # Title/heading overlap is a strong relevance signal for policy docs:
+        # it keeps e.g. e-shop returns queries on the e-shop terms page
+        # instead of a generic terms page that merely mentions shopping.
+        title_tokens = set(tokenize(str(chunk.chunk_metadata.get("title", ""))))
+        heading_tokens = set(tokenize(chunk.heading))
+        if preferred_sources and str(chunk.chunk_metadata.get("source", "")) in preferred_sources:
+            score += 0.15
+        if query_tokens:
+            score += 0.18 * len(query_tokens & title_tokens) / len(query_tokens)
+            score += 0.10 * len(query_tokens & heading_tokens) / len(query_tokens)
         if score > 0.05:
             ranked.append((min(score, 1.0), chunk))
     ranked.sort(key=lambda item: item[0], reverse=True)
@@ -181,6 +225,9 @@ def search_documents(db: Session, workspace_id: str, query: str, limit: int = 5)
                 "vector_score": round(vector_raw.get(chunk.id, 0.0), 4),
                 "lexical_score": round(lexical_raw.get(chunk.id, 0.0), 4),
                 "heading": chunk.heading,
+                "source_url": document.source_url if document else "",
+                "document_source": document.source if document else "",
+                "fetched_at": document.fetched_at.isoformat() if document and document.fetched_at else None,
                 "char_start": chunk.char_start,
                 "char_end": chunk.char_end,
                 "embedding_provider": chunk.embedding_provider,

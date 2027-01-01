@@ -1,4 +1,4 @@
-"""Run classification and retrieval evaluation against the fictional demo corpus.
+"""Run classification and retrieval evaluation against the real public-source corpus.
 
 Usage from backend/: python -m evaluation.run_evaluation
 """
@@ -13,8 +13,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.db import Base
+from app.ingest_vodafone import load_snapshot
 from app.models import Workspace
-from app.seed import DOCUMENTS
 from app.services.classifier import classify_request
 from app.services.documents import ingest_document, search_documents
 
@@ -60,8 +60,16 @@ def retrieval_metrics(k: int = 3) -> dict:
     workspace = Workspace(name="Evaluation", slug="evaluation")
     db.add(workspace)
     db.flush()
-    for title, source, content in DOCUMENTS:
-        ingest_document(db, workspace.id, title, source, content)
+    for doc in load_snapshot():
+        ingest_document(
+            db,
+            workspace.id,
+            doc["title"],
+            doc["slug"],
+            doc["content"],
+            source_url=doc["source_url"],
+            language=doc["language"],
+        )
     db.commit()
 
     queries = json.loads((HERE / "retrieval.json").read_text())

@@ -16,6 +16,7 @@ ToolPolicy = Literal["auto", "approval"]
 class SearchDocumentsInput(BaseModel):
     query: str = Field(min_length=2)
     limit: int = Field(default=4, ge=1, le=10)
+    preferred_sources: list[str] = Field(default_factory=list, max_length=6)
 
 
 class CreateTaskInput(BaseModel):
@@ -80,7 +81,7 @@ def execute_tool(
 
     if tool_name == "search_documents":
         assert isinstance(data, SearchDocumentsInput)
-        hits = search_documents(db, workspace_id, data.query, data.limit)
+        hits = search_documents(db, workspace_id, data.query, data.limit, tuple(data.preferred_sources))
         return {"hits": hits, "count": len(hits)}
 
     if tool_name == "create_task":

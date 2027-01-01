@@ -48,6 +48,6 @@ python -m ml.train_classifier --csv data/raw/aa_dataset-tickets-multi-lang-5-2-5
 
 ## Company RAG documents
 
-The seeded company, **Noor Digital Studio**, and its service catalog, refund policy, SLA, meeting rules, invoice terms, escalation policy, and FAQ are fictional documents created for this portfolio demo. They are not Eco Link documents and contain no real company or customer data.
+The knowledge base is ingested from **public Vodafone Egypt pages** (web.vodafone.com.eg): e-shop terms & returns, website terms, Vodafone Cash and transfer fees, Home DSL, service center, Flex bundles, roaming, contact channels, and Amazon/Google subscription terms. Each document in `backend/data/vodafone_sources.json` carries its source URL, fetch date, language, and SHA-256 content hash; see [knowledge-sources.md](knowledge-sources.md) for the full list and refresh command. This is an unofficial portfolio demo, not affiliated with Vodafone, and contains no customer data. The three seeded inbox requests are labelled samples.
 
-External support tickets are useful for classifier training, but they are not a coherent company knowledge base. That is why RAG uses fictional demo policies by default, while the product lets each workspace paste/upload its own documents for indexing.
+External support tickets are useful for classifier training, but they are not a coherent company knowledge base. That is why RAG uses the ingested public policy pages, while the product also lets each workspace add its own documents for indexing.

@@ -99,6 +99,21 @@ SYNONYMS = {
     "دخول": "login",
     "password": "مرور",
     "مرور": "password",
+    "return": "استرجاع",
+    "استرجاع": "return",
+    "exchange": "استبدال",
+    "استبدال": "exchange",
+    "wallet": "محفظة",
+    "محفظة": "wallet",
+    "router": "راوتر",
+    "راوتر": "router",
+    "bundle": "باقة",
+    "signal": "شبكة",
+    "شبكة": "signal",
+    "warranty": "ضمان",
+    "ضمان": "warranty",
+    "repair": "صيانة",
+    "صيانة": "repair",
 }
 
 

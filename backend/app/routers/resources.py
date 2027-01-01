@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.agent.executor import decide_approval
 from app.db import get_db
 from app.deps import WorkspaceContext, workspace_context
-from app.models import AgentRun, Approval, AuditEvent, AutomationRule, Document, IncomingRequest, Task
+from app.models import AgentRun, Approval, AuditEvent, AutomationRule, Document, DocumentChunk, IncomingRequest, Task
 from app.schemas import (
     ApprovalOut,
     AuditOut,
@@ -127,6 +127,10 @@ def list_documents(
             id=document.id,
             title=document.title,
             source=document.source,
+            source_url=document.source_url,
+            fetched_at=document.fetched_at,
+            content_hash=document.content_hash,
+            language=document.language,
             content=document.content,
             created_at=document.created_at,
             chunk_count=len(document.chunks),
@@ -149,6 +153,10 @@ def create_document(
         id=document.id,
         title=document.title,
         source=document.source,
+        source_url=document.source_url,
+        fetched_at=document.fetched_at,
+        content_hash=document.content_hash,
+        language=document.language,
         content=document.content,
         created_at=document.created_at,
         chunk_count=len(document.chunks),
@@ -267,6 +275,9 @@ def metrics(
         approvals_pending=count(Approval, Approval.workspace_id == workspace_id, Approval.status == "pending"),
         tasks_open=count(Task, Task.workspace_id == workspace_id, Task.status.in_(["open", "in_progress"])),
         documents_total=count(Document, Document.workspace_id == workspace_id),
+        documents_chunks=count(DocumentChunk, DocumentChunk.workspace_id == workspace_id),
+        approvals_approved=count(Approval, Approval.workspace_id == workspace_id, Approval.status == "approved"),
+        runs_completed=count(AgentRun, AgentRun.workspace_id == workspace_id, AgentRun.status == "completed"),
         automation_rules_enabled=count(
             AutomationRule,
             AutomationRule.workspace_id == workspace_id,

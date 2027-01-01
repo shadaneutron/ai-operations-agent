@@ -154,6 +154,10 @@ class Document(TimestampMixin, Base):
     workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
     title: Mapped[str] = mapped_column(String(240), nullable=False)
     source: Mapped[str] = mapped_column(String(240), default="manual", nullable=False)
+    source_url: Mapped[str] = mapped_column(String(600), default="", nullable=False)
+    fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    content_hash: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    language: Mapped[str] = mapped_column(String(8), default="", nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
 
     chunks: Mapped[list[DocumentChunk]] = relationship(

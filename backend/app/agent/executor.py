@@ -14,6 +14,18 @@ from app.services.classifier import classify_request
 
 MAX_ATTEMPTS = 3
 
+# Retrieval prior: a classified telecom category points at the policy pages
+# that govern it, so citations come from the right source document.
+CATEGORY_PREFERRED_SOURCES = {
+    "eshop_orders": ("eshop-terms-conditions",),
+    "vodafone_cash": ("vodafone-cash", "vodafone-cash-transfer-fees"),
+    "home_internet": ("home-dsl",),
+    "mobile_bundles": ("vodafone-flex",),
+    "account_services": ("vodafone-service-center", "call-us-ar", "call-us-en"),
+    "network": ("call-us-ar", "call-us-en", "roaming-management"),
+    "billing": ("eshop-terms-conditions", "website-terms-conditions"),
+}
+
 
 def _add_step(
     db: Session,
@@ -97,7 +109,11 @@ def process_run(db: Session, run: AgentRun) -> AgentRun:
             workspace_id=run.workspace_id,
             request=request,
             tool_name="search_documents",
-            payload={"query": f"{request.subject}\n{request.body}", "limit": 4},
+            payload={
+                "query": f"{request.subject}\n{request.body}",
+                "limit": 4,
+                "preferred_sources": list(CATEGORY_PREFERRED_SOURCES.get(classification.category, ())),
+            },
         )
         citations = search_result["hits"]
         _add_step(
@@ -235,6 +251,7 @@ def process_run(db: Session, run: AgentRun) -> AgentRun:
         if run is None:
             raise
         run.error = str(exc)
+        run.attempts += 1  # the increment above was rolled back with the failure
         run.status = "queued" if run.attempts < MAX_ATTEMPTS else "failed"
         run.finished_at = datetime.now(UTC)
         db.commit()

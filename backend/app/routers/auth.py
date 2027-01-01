@@ -9,6 +9,7 @@ from app.deps import current_user
 from app.models import Membership, User, Workspace
 from app.schemas import AuthOut, LoginIn, RegisterIn, UserOut, WorkspaceOut
 from app.security import create_access_token, hash_password, verify_password
+from app.services.provisioning import provision_workspace
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -44,6 +45,9 @@ def register(payload: RegisterIn, db: Session = Depends(get_db)) -> AuthOut:
     db.add_all([user, workspace])
     db.flush()
     db.add(Membership(user_id=user.id, workspace_id=workspace.id, role="owner"))
+    db.flush()
+    # New workspace starts with the real public-source knowledge base.
+    provision_workspace(db, workspace.id)
     db.commit()
     db.refresh(user)
     return AuthOut(
